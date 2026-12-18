@@ -8,7 +8,7 @@ Anonymized datasets and analysis code comparing the 6-antigen MSD NS1 panel agai
 data/intervals.csv          348 paired pre/post intervals from 203 subjects (Q1–Q6)
 data/serostatus.csv         262 single-timepoint samples from 132 subjects (S1–S5)
 R/cv.R                      Cross-validation, metrics, and subject-clustered bootstrap
-run_analysis.R              Runs Q1–Q6 and S1–S5 and writes results/
+R/run_analysis.R            Runs Q1–Q6 and S1–S5 and writes results/
 ```
 
 ## Quick Start
@@ -16,8 +16,8 @@ run_analysis.R              Runs Q1–Q6 and S1–S5 and writes results/
 Requires R >= 4.1 with packages `glmnet`, `randomForest`, `e1071`, `pROC`, and `PRROC`.
 
 ```bash
-Rscript run_analysis.R          # Full run (2,000 bootstrap resamples)
-Rscript run_analysis.R 200      # Quick check (200 bootstrap resamples)
+Rscript R/run_analysis.R          # Full run (2,000 bootstrap resamples)
+Rscript R/run_analysis.R 200      # Quick check (200 bootstrap resamples)
 ```
 
 Outputs are written to `results/platform_deltas.csv` (Q1–Q6) and `results/serostatus_deltas.csv` (S1–S5). Each row reports observed out-of-fold performance for MSD and Luminex alongside the paired difference (`Luminex - MSD`) and its 95% subject-clustered percentile bootstrap confidence interval.

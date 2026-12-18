@@ -3,18 +3,19 @@
 # Writes results/platform_deltas.csv (Q1-Q6, paired intervals) and
 # results/serostatus_deltas.csv (S1-S5, single timepoints).
 #
-#   Rscript run_analysis.R          full run, 2000 bootstrap draws
-#   Rscript run_analysis.R 200      fewer draws, for a quick check
+#   Rscript R/run_analysis.R          full run, 2000 bootstrap draws
+#   Rscript R/run_analysis.R 200      fewer draws, for a quick check
 
-source(file.path("R", "cv.R"))
+root <- if (file.exists(file.path("data", "intervals.csv"))) "." else ".."
+source(file.path(root, "R", "cv.R"))
 
 args <- commandArgs(trailingOnly = TRUE)
 B <- if (length(args)) as.integer(args[1]) else 2000L
 
-dir.create("results", showWarnings = FALSE)
+dir.create(file.path(root, "results"), showWarnings = FALSE)
 
-intervals <- read.csv(file.path("data", "intervals.csv"), stringsAsFactors = FALSE)
-serostatus <- read.csv(file.path("data", "serostatus.csv"), stringsAsFactors = FALSE)
+intervals <- read.csv(file.path(root, "data", "intervals.csv"), stringsAsFactors = FALSE)
+serostatus <- read.csv(file.path(root, "data", "serostatus.csv"), stringsAsFactors = FALSE)
 
 BINARY_MODELS <- c("glmnet", "rf", "svm")
 MULTI_MODELS <- c("rf", "nb", "mlr")
@@ -76,7 +77,7 @@ platform <- rbind(
   run_multi(routine, routine$multiclass, "Q5 none/DENV/ZIKV"),
   run_multi(serotyped, serotyped$serotype, "Q6 DENV serotype", loo = TRUE)
 )
-write.csv(platform, file.path("results", "platform_deltas.csv"), row.names = FALSE)
+write.csv(platform, file.path(root, "results", "platform_deltas.csv"), row.names = FALSE)
 
 # --- S1-S5 -------------------------------------------------------------------
 
@@ -94,7 +95,7 @@ sero <- rbind(
              s$serostatus[s$serostatus %in% c("DENV", "ZIKV")] == "DENV", "S4 DENV vs ZIKV"),
   run_multi(s, s$serostatus, "S5 four-class serostatus")
 )
-write.csv(sero, file.path("results", "serostatus_deltas.csv"), row.names = FALSE)
+write.csv(sero, file.path(root, "results", "serostatus_deltas.csv"), row.names = FALSE)
 
 message("\nDelta = Luminex - MSD (95% subject-clustered bootstrap CI); Brier is a loss, so negative favours Luminex.")
 print(platform, row.names = FALSE, digits = 3)
